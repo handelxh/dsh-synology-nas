@@ -145,6 +145,7 @@ test('normalizeEndpoint fills DSM defaults', () => {
 import { collectOverview } from '../lib/overview.js'
 import { analyzeHealth } from '../lib/health.js'
 import { parseDockerPs } from '../lib/docker.js'
+import { parseOpenVpnStatus, parseAuthLog, mergeOpenVpnClients } from '../lib/openvpn.js'
 
 test('overview aggregates sections and keeps going when one API fails', async () => {
   const client = {
@@ -373,4 +374,33 @@ test('parseDockerPs reads the CLI table and normalises state', () => {
   assert.equal(rows[2].name, 'easyconnect')
   assert.deepEqual(parseDockerPs(''), [])
   assert.deepEqual(parseDockerPs('NAMES|STATUS'), [])
+})
+test('parseOpenVpnStatus reads clients and their routing entries', () => {
+  const status = parseOpenVpnStatus([
+    'OpenVPN CLIENT LIST',
+    'Updated,2026-11-30 12:09:38',
+    'Common Name,Real Address,Bytes Received,Bytes Sent,Connected Since',
+    'client1,192.168.0.108:54714,538595,8765012,2026-11-30 12:04:50',
+    'ROUTING TABLE',
+    'Virtual Address,Common Name,Real Address,Last Ref',
+    '192.168.255.6,client1,192.168.0.108:54714,2026-11-30 12:09:28',
+    'GLOBAL STATS',
+    'Max bcast/mcast queue length,0',
+    'END',
+  ].join('\n'))
+  assert.equal(status.updatedAt, '2026-11-30 12:09:38')
+  assert.equal(status.clients.length, 1)
+  assert.equal(status.clients[0].commonName, 'client1')
+  assert.equal(status.clients[0].virtualAddress, '192.168.255.6')
+  assert.equal(status.clients[0].bytesSent, 8765012)
+})
+
+test('mergeOpenVpnClients attaches the authenticated username from the log', () => {
+  const status = parseOpenVpnStatus('OpenVPN CLIENT LIST\nCommon Name,Real Address,Bytes Received,Bytes Sent,Connected Since\nclient1,192.168.0.108:54714,1,2,2026-11-30 12:04:50\nEND')
+  const auth = parseAuthLog("2026-11-30 12:04:50 192.168.0.108:54714 TLS: Username/Password authentication succeeded for username 'handelxh' \n")
+  const merged = mergeOpenVpnClients(status, auth)
+  assert.equal(merged.length, 1)
+  assert.equal(merged[0].username, 'handelxh')
+  assert.equal(merged[0].authenticatedAt, '2026-11-30 12:04:50')
+  assert.equal(mergeOpenVpnClients(status, new Map())[0].username, undefined)
 })
