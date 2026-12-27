@@ -1,6 +1,6 @@
 {
   "name": "dsh-synology-nas",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Synology NAS (DSM) connector for DeepSeek Harness: credential-backed login over the DSM Web API, read-only tools for system status, storage, shares, files, Download Station tasks and packages.",
   "type": "module",
   "main": "./lib/index.js",
@@ -18,7 +18,8 @@
     "icon.svg"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.4.0-rc.1"
   },
   "license": "MIT",
   "keywords": [
@@ -30,8 +31,8 @@
     "nas"
   ],
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "^0.1.0-0 || ^0.2.0-0 || ^0.2.1-0 || ^0.2.2-0",
-    "@deepseek-ai/dsh-typert-protocol": "^0.1.0-0 || ^0.2.0-0 || ^0.2.1-0 || ^0.2.2-0",
+    "@deepseek-ai/dsh-tools": "^0.1.0-0 || ^0.2.0-0 || ^0.2.1-0 || ^0.2.2-0 || ^0.3.0-0 || ^0.4.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "^0.1.0-0 || ^0.2.0-0 || ^0.2.1-0 || ^0.2.2-0 || ^0.3.0-0 || ^0.4.0-rc.1",
     "@deepseek-ai/schemastery": "^3.18.0"
   },
   "peerDependenciesMeta": {
